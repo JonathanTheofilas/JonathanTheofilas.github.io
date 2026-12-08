@@ -1,0 +1,701 @@
+/* Page chrome and the sections below the table. */
+
+/* ---------- nav ---------- */
+
+.nav {
+  position: relative;
+  z-index: var(--z-nav);
+  padding-top: var(--space-md);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wordmark__card {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 48px;
+  background: var(--color-card);
+  color: var(--color-card-ink);
+  font-size: 15px;
+  font-weight: 700;
+  clip-path: var(--corners-1);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.wordmark:hover .wordmark__card {
+  transform: rotate(-6deg) translateY(-2px);
+}
+
+.nav__links ul {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.nav__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.nav__links a:hover {
+  color: var(--color-gold);
+}
+
+.navbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: var(--color-felt-2);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 -3px 0 0 var(--color-felt-line),
+    0 3px 0 0 var(--color-felt-line),
+    -3px 0 0 0 var(--color-felt-line),
+    3px 0 0 0 var(--color-felt-line);
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.navbtn:hover {
+  background: var(--color-felt-3);
+}
+
+.navbtn:active {
+  transform: translateY(2px);
+}
+
+.navbtn__icon {
+  width: 12px;
+  height: 12px;
+}
+
+.nav__tools {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+/* ---------- table colour picker ---------- */
+
+.feltbtn {
+  anchor-name: --felt-btn;
+}
+
+.wheel {
+  width: 20px;
+  height: 20px;
+}
+
+.wheel__seg {
+  fill: var(--color-felt-swatch);
+}
+
+/* The popover sits in the top layer, positioned against the page so it
+   scrolls with the nav. Under the button where anchor positioning exists,
+   at the container's right edge otherwise. */
+.feltpick {
+  position: absolute;
+  inset: auto;
+  top: 88px;
+  right: calc((100% - min(100%, var(--container) + 2 * var(--gutter))) / 2 + var(--gutter));
+  margin: 0;
+  padding: var(--space-sm) var(--space-md) var(--space-md);
+  border: 0;
+  background: var(--color-felt-deep);
+  color: var(--color-ink);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--color-felt-line),
+    0 var(--px) 0 0 var(--color-felt-line),
+    calc(-1 * var(--px)) 0 0 0 var(--color-felt-line),
+    var(--px) 0 0 0 var(--color-felt-line),
+    var(--px-2) var(--px-2) 0 var(--px) var(--color-shadow);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out),
+    overlay var(--dur-short) allow-discrete,
+    display var(--dur-short) allow-discrete;
+}
+
+@supports (position-anchor: --felt-btn) {
+  .feltpick {
+    position-anchor: --felt-btn;
+    top: calc(anchor(bottom) + var(--space-sm));
+    right: anchor(right);
+  }
+}
+
+/* the closed popover is display: none anyway; this only shapes the fade
+   out, and it needs the script that opens it */
+html.js .feltpick:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@starting-style {
+  .feltpick:popover-open {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.feltpick__set {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.feltpick__legend {
+  margin-bottom: var(--space-sm);
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
+}
+
+.feltpick__opts {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.feltopt {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  min-width: 64px;
+  padding: var(--space-2xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* the swatch is a patch of that felt, dithered the way the table is */
+.feltopt__swatch {
+  width: 48px;
+  height: 48px;
+  background: repeating-conic-gradient(var(--color-felt-3) 0 25%, var(--color-felt) 0 50%) 0 0 / 8px 8px;
+  box-shadow: 0 0 0 var(--px) var(--color-felt-line);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+
+.feltopt:hover .feltopt__swatch {
+  transform: translateY(-2px);
+}
+
+.feltopt:has(input:checked) {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.feltopt:has(input:checked) .feltopt__swatch {
+  box-shadow:
+    0 0 0 var(--px) var(--color-gold),
+    0 0 0 var(--px-2) var(--color-gold-ink);
+}
+
+.feltopt:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 879px) {
+  .wordmark__name,
+  .navbtn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav__inner,
+  .nav__links ul {
+    gap: var(--space-md);
+  }
+
+  .navbtn {
+    padding: 0;
+  }
+
+  .nav__tools {
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 479px) {
+  .nav__optional {
+    display: none;
+  }
+}
+
+/* the smallest phones: tighter gaps and smaller links keep both nav
+   buttons on screen */
+@media (max-width: 399px) {
+  .nav__inner,
+  .nav__links ul {
+    gap: var(--space-xs);
+  }
+
+  .nav__tools {
+    gap: var(--space-2xs);
+  }
+
+  .nav__links a {
+    font-size: var(--text-small);
+  }
+}
+
+/* ---------- experience ---------- */
+
+.exp {
+  --exp-w: 100%;
+}
+
+.exp__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xl);
+  margin-top: var(--space-2xl);
+}
+
+.exp__slot {
+  width: min(300px, 100%);
+  perspective: 1200px;
+}
+
+/* phones and tablets: one swipeable row instead of a tall stack. The next
+   card peeks in at the edge, and each card turns over as it is swiped in */
+@media (max-width: 1023px) {
+  .exp__cards {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: var(--space-md);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space-sm) var(--gutter) var(--space-lg);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-color: var(--color-felt-line) transparent;
+  }
+
+  .exp__slot {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+/* dealt, not gridded: alternate cards lean a little either way */
+@media (min-width: 1024px) {
+  .exp__cards {
+    gap: var(--space-xl) var(--space-lg);
+  }
+
+  .exp__slot:nth-child(odd) {
+    transform: rotate(-2deg);
+  }
+
+  .exp__slot:nth-child(even) {
+    transform: rotate(2deg) translateY(18px);
+  }
+}
+
+.expface {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  color: var(--color-card-ink);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.expface__title {
+  padding-bottom: var(--space-xs);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  border-bottom: var(--px) solid var(--color-gold-deep);
+}
+
+.expface__role {
+  color: var(--color-card-muted);
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+
+.expface__blurb {
+  line-height: 1.45;
+}
+
+.expface__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-xs);
+  margin-top: auto;
+}
+
+.expface__tags li {
+  padding: 1px var(--space-2xs);
+  font-size: 0.875rem;
+  box-shadow:
+    0 -2px 0 0 var(--color-card-muted),
+    0 2px 0 0 var(--color-card-muted),
+    -2px 0 0 0 var(--color-card-muted),
+    2px 0 0 0 var(--color-card-muted);
+}
+
+/* cards in a [data-reveal-flip] arrive face down and turn once */
+[data-reveal-flip] .pcard {
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+html.js[data-motion="on"] [data-reveal-flip]:not(.is-seen) .pcard {
+  transform: translateY(40px) rotateY(180deg);
+}
+
+/* wide screens with scroll-driven animation: the section pins, the row of
+   cards slides across the table and the scroll turns each one over in turn */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (min-height: 760px) {
+    :root[data-motion="on"] .exp {
+      height: 300vh;
+      padding-block: 0;
+      view-timeline: --exp block;
+    }
+
+    :root[data-motion="on"] .exp__pin {
+      position: sticky;
+      top: 0;
+      display: grid;
+      align-content: center;
+      min-height: 100dvh;
+      padding-block: var(--space-lg);
+      overflow-x: clip;
+    }
+
+    :root[data-motion="on"] .exp__pin .container {
+      container-type: inline-size;
+    }
+
+    :root[data-motion="on"] .exp__cards {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      width: max-content;
+      margin-top: var(--space-xl);
+      padding-bottom: var(--space-md);
+      animation: exp-slide linear both;
+      animation-timeline: --exp;
+      /* the row has fully arrived by the time the last card turns, so
+         every card turns over in view */
+      animation-range: contain 15% contain 80%;
+    }
+
+    /* a fixed width: a percentage has nothing to resolve against in a
+       max-content row */
+    :root[data-motion="on"] .exp__slot {
+      flex: none;
+      width: 300px;
+    }
+
+    :root[data-motion="on"] .exp__slot .pcard {
+      animation: exp-turn linear both;
+      animation-timeline: --exp;
+      animation-range:
+        contain calc(2% + var(--i, 0) * 13%)
+        contain calc(14% + var(--i, 0) * 13%);
+    }
+  }
+}
+
+@keyframes exp-slide {
+  to {
+    transform: translateX(calc(-100% + 100cqw));
+  }
+}
+
+@keyframes exp-turn {
+  0% {
+    transform: translateY(90px) rotateY(180deg);
+  }
+  55% {
+    transform: translateY(-12px) rotateY(70deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---------- about ---------- */
+
+.about {
+  background: color-mix(in oklab, var(--color-felt-deep) 78%, transparent);
+}
+
+.about__grid {
+  display: grid;
+  gap: var(--space-3xl);
+}
+
+@media (min-width: 1024px) {
+  .about__grid {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    align-items: center;
+    gap: var(--gap-columns);
+  }
+}
+
+.about__p {
+  margin-top: var(--space-md);
+  max-width: 50ch;
+  color: var(--color-ink-2);
+}
+
+.about__p:first-of-type {
+  margin-top: var(--space-xl);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.suits {
+  --ace-w: 76px;
+}
+
+.suits__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--space-xl) var(--space-xl);
+}
+
+.suits__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  perspective: 800px;
+}
+
+.suits__item .pcard {
+  flex: none;
+}
+
+.suits__name {
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.suits__holds {
+  margin-top: var(--space-3xs);
+  color: var(--color-ink-2);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.suits__caption {
+  margin-top: var(--space-xl);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+/* ---------- skills ---------- */
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-xl) var(--space-sm);
+  margin-top: var(--space-2xl);
+}
+
+@media (min-width: 900px) {
+  .chips {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+
+.chip {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+}
+
+.chip__art {
+  width: min(100%, 104px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.chip__label {
+  font-weight: 700;
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+
+@media (min-width: 900px) {
+  .chip__label {
+    font-size: var(--text-body);
+  }
+}
+
+.chip[data-tone="gold"] { --chip: var(--color-gold); --chip-spot: var(--color-card); }
+.chip[data-tone="cloud"] { --chip: var(--color-suit-cloud); --chip-spot: var(--color-card); }
+.chip[data-tone="reality"] { --chip: var(--color-suit-reality); --chip-spot: var(--color-card); }
+.chip[data-tone="data"] { --chip: var(--color-suit-data); --chip-spot: var(--color-card); }
+.chip[data-tone="ink"] { --chip: var(--color-card); --chip-spot: var(--color-suit-systems); }
+
+.chip__rim { fill: var(--color-card-edge); }
+.chip__body { fill: var(--chip); }
+.chip__spot { fill: var(--chip-spot); }
+.chip__ring { fill: var(--chip-spot); }
+
+/* chips drop onto the felt and settle */
+[data-reveal-drop] {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 560ms var(--ease-deal);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+html.js[data-motion="on"] [data-reveal-drop]:not(.is-seen) {
+  opacity: 0;
+  transform: translateY(-64px);
+}
+
+/* ---------- contact ---------- */
+
+.contact {
+  padding-bottom: var(--space-3xl);
+}
+
+.contact__grid {
+  display: grid;
+  gap: var(--space-3xl);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.contact__head {
+  font-size: var(--text-display);
+  line-height: 1;
+  text-shadow: 0 6px 0 var(--color-shadow);
+}
+
+.contact__actions {
+  margin-top: var(--space-xl);
+}
+
+.calling {
+  --calling-w: 264px;
+  justify-self: center;
+  perspective: 1000px;
+  rotate: 4deg;
+}
+
+.callface {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  text-align: center;
+  color: var(--color-card-ink);
+}
+
+.callface__mono {
+  margin-bottom: var(--space-sm);
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--color-gold);
+  color: var(--color-gold-ink);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow:
+    0 -4px 0 0 var(--color-card-edge),
+    0 4px 0 0 var(--color-card-edge),
+    -4px 0 0 0 var(--color-card-edge),
+    4px 0 0 0 var(--color-card-edge);
+}
+
+.callface__name {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.callface__role {
+  color: var(--color-card-muted);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* ---------- footer ---------- */
+
+.footer {
+  padding-block: var(--space-lg) var(--space-xl);
+  background: color-mix(in oklab, var(--color-felt-deep) 78%, transparent);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.footer__top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.footer__top:hover {
+  color: var(--color-gold);
+}

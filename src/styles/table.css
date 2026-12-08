@@ -1,0 +1,452 @@
+/* The table: intro, play area and the hand. */
+
+.table {
+  position: relative;
+  padding-block: var(--space-lg) var(--space-xl);
+}
+
+/* phones put the hand straight under the intro, so the game is on the
+   first screen; the play area follows. Wide screens hold the hand at the
+   foot of the table. */
+.table__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "intro"
+    "hand"
+    "play";
+  gap: var(--space-xl);
+}
+
+.intro { grid-area: intro; }
+.play { grid-area: play; }
+.hand-area { grid-area: hand; }
+
+@media (min-width: 1024px) {
+  .table__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "intro play"
+      "hand hand";
+    align-items: center;
+    gap: var(--space-xl) var(--gap-columns);
+  }
+}
+
+/* ---------- intro ---------- */
+
+.intro__name {
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 6px 0 var(--color-shadow);
+}
+
+.intro__name span {
+  display: block;
+}
+
+.intro__lede {
+  margin-top: var(--space-md);
+  max-width: 30ch;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  color: var(--color-ink-2);
+}
+
+.intro__actions {
+  margin-top: var(--space-xl);
+}
+
+/* ---------- play area ---------- */
+
+.play {
+  --pile-w: 84px;
+  --slot-w: 168px;
+  display: grid;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .play {
+    --pile-w: 112px;
+    --slot-w: 196px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+}
+
+.play__deck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+/* the pile: a short stack of backs that shuffles the hand */
+.pile {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xs);
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pile:disabled {
+  cursor: progress;
+}
+
+.pile__stack {
+  position: relative;
+  display: block;
+  width: var(--pile-w);
+  aspect-ratio: 5 / 7;
+  transform: rotate(-3deg);
+}
+
+.pile__card {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc((3 - var(--i, 3)) * 3px));
+}
+
+.pile__card--top {
+  transform: none;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .pile:hover .pile__card--top {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+
+.pile:active .pile__card--top {
+  transform: translateY(2px);
+}
+
+.pile:focus-visible {
+  outline-offset: 6px;
+}
+
+.pile__label {
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.pile:hover .pile__label {
+  color: var(--color-ink);
+}
+
+/* the slot where a played card lands */
+.slot {
+  position: relative;
+  flex: none;
+  width: var(--slot-w);
+  aspect-ratio: 5 / 7;
+  perspective: 900px;
+}
+
+.slot__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-sm);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  border: var(--px) dashed var(--color-felt-line);
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out);
+}
+
+.slot[data-over="true"] .slot__empty {
+  border-color: var(--color-gold);
+  background: var(--color-felt-2);
+  color: var(--color-ink);
+}
+
+.slot[data-over="true"][data-filled="true"] .slot__tilt {
+  transform: translateY(-6px) rotate(2deg);
+}
+
+.slot__fly,
+.slot__tilt {
+  transform-style: preserve-3d;
+}
+
+.slot__fly {
+  position: relative;
+}
+
+.slot__fly::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-shadow);
+  opacity: 0.55;
+  clip-path: var(--corners);
+  /* pushed back in depth so a tilting card never dips behind its own
+     shadow; the scale makes up for the perspective shrink */
+  transform: translate3d(8px, 12px, -60px) scale(1.067);
+}
+
+.slot__tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+/* the project the played card opens */
+.detail {
+  min-width: 0;
+  max-width: 40ch;
+}
+
+.detail__name {
+  font-size: var(--text-title);
+  line-height: 1.08;
+}
+
+.detail__name:focus {
+  outline: none;
+}
+
+.detail__name:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 6px;
+}
+
+.detail__card {
+  margin-top: var(--space-2xs);
+  color: var(--color-gold);
+  font-weight: 700;
+}
+
+.detail__blurb {
+  margin-top: var(--space-sm);
+  color: var(--color-ink-2);
+}
+
+.detail .tags {
+  margin-top: var(--space-md);
+}
+
+.detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  margin-top: var(--space-lg);
+}
+
+.detail__note {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.textbtn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.textbtn:hover {
+  color: var(--color-gold);
+}
+
+/* ---------- the hand ---------- */
+
+.hand-area {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .hand-area {
+    margin-top: var(--space-sm);
+  }
+}
+
+.hand {
+  position: relative;
+  margin: 0;
+  touch-action: pan-y;
+}
+
+.hand__slot {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-2xs);
+  transform-origin: 50% 100%;
+  transition: transform 380ms var(--ease-out);
+}
+
+.hand[data-instant] .hand__slot,
+.hand__slot[data-dragging="true"] {
+  transition: none;
+}
+
+.hand__slot:has(.hand__btn:hover),
+.hand__slot:has(.hand__btn:focus-visible) {
+  z-index: var(--z-lift) !important;
+}
+
+.hand__btn {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  perspective: 900px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hand__slot[data-dragging="true"] .hand__btn {
+  cursor: grabbing;
+}
+
+.hand__btn:disabled {
+  cursor: progress;
+}
+
+/* the ring goes on the card itself, so it lifts with it */
+.hand__btn:focus-visible {
+  outline: none;
+}
+
+.hand__btn:focus-visible .pcard {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 5px;
+}
+
+.hand__fly,
+.hand__lift,
+.hand__tilt {
+  transform-style: preserve-3d;
+}
+
+.hand__fly {
+  position: relative;
+}
+
+.hand__fly::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-shadow);
+  opacity: 0.5;
+  clip-path: var(--corners);
+  /* pushed back in depth so a tilting card never dips behind its own
+     shadow (that read as a grey band across the card) */
+  transform: translate3d(5px, 9px, -40px) scale(1.045);
+}
+
+.hand__lift {
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .hand__btn:hover .hand__lift {
+    transform: translateY(-26px) scale(1.04);
+  }
+}
+
+.hand__btn:focus-visible .hand__lift {
+  transform: translateY(-26px) scale(1.04);
+}
+
+.hand__slot[data-dragging="true"] .hand__lift {
+  transform: translateY(-14px) scale(1.06) rotate(-2deg);
+}
+
+.hand__tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+/* a focused card shows its foil too; the pointer's inline value wins */
+.hand__btn:focus-visible .hand__tilt {
+  --foil-o: 1;
+}
+
+/* ---------- hand tools ---------- */
+
+.hand-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-xl);
+  margin-top: var(--space-md);
+}
+
+.sorter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.sorter__label,
+.hand-tools__hint {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+}
+
+.chipbtn {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: var(--color-felt-2);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 -3px 0 0 var(--color-felt-line),
+    0 3px 0 0 var(--color-felt-line),
+    -3px 0 0 0 var(--color-felt-line),
+    3px 0 0 0 var(--color-felt-line);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+
+.chipbtn:hover {
+  background: var(--color-felt-3);
+}
+
+.chipbtn:active {
+  transform: translateY(2px);
+}
+
+.chipbtn[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-felt-deep);
+}
+
+.chipbtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (hover: none) {
+  .hand-tools__hint {
+    display: none;
+  }
+}
