@@ -3,53 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jonathan Theofilas — Selected work</title>
-  <meta name="description" content="Selected work — systems, cloud, and AR. A portfolio by Jonathan Theofilas." />
+  <title>Jonathan Theofilas, software engineer</title>
+  <meta name="description" content="Jonathan Theofilas, a software engineer in Melbourne. Seven projects across systems, cloud, data and AR, dealt as a hand of pixel cards you can play." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Jonathan Theofilas — Selected work" />
-  <meta property="og:description" content="Selected work in systems, cloud, and AR." />
+  <meta property="og:title" content="Jonathan Theofilas, software engineer" />
+  <meta property="og:description" content="Systems, cloud, data and AR, dealt as a hand of pixel cards." />
   <meta property="og:url" content="https://jonathantheofilas.github.io" />
-  <meta property="og:image" content="/og-image.svg" />
+  <meta property="og:image" content="https://jonathantheofilas.github.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jonathan Theofilas, software engineer in Melbourne, beside a fanned hand of pixel playing cards." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#f4f6f8" />
+  <meta name="theme-color" content="#12213d" />
+
+  <script>
+    // Before first paint: mark that scripts run (reveals may hide until
+    // seen), settle the motion switch and the table colour, so nothing
+    // flashes. Keep the felt ids in step with src/lib/felt.ts.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js");
+      var pref = null;
+      try { pref = localStorage.getItem("jt-motion"); } catch (e) {}
+      var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      root.dataset.motion = pref === "on" || pref === "off" ? pref : reduced ? "off" : "on";
+      var felt = null;
+      try { felt = localStorage.getItem("jt-felt"); } catch (e) {}
+      var themes = { blue: "#12213d", red: "#400c11", green: "#042a17" };
+      if (themes[felt]) {
+        root.dataset.felt = felt;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", themes[felt]);
+      }
+    })();
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Inter Tight carries the display type; IBM Plex Mono carries all UI
-       chrome (nav, labels, meta). Both are open-licensed. -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-    rel="stylesheet"
-  />
+  <!-- Pixelify Sans, one variable family for display and body (OFL). -->
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
 
   <script type="module" src="/src/main.tsx"></script>
 </head>
 <body>
   <div id="root">
-    <!-- Static fallback for crawlers and no-JS visitors. React replaces this
-         on mount; the live app renders the same content from
-         src/content/*.ts (keep both in sync when adding projects). -->
-    <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
+    <!-- Static fallback for crawlers and no-JS visitors. React replaces it on
+         mount; the live app renders the same content from src/content/*.ts
+         (keep both in sync when adding projects). -->
+    <main style="max-width:60ch;margin:0 auto;padding:48px 16px;font-family:'Pixelify Sans',monospace;line-height:1.55;">
       <h1>Jonathan Theofilas</h1>
-      <p>systems · cloud · ar — Melbourne</p>
-      <h2>Selected work</h2>
+      <p>Software engineer in Melbourne, building systems, cloud backends and AR.</p>
+      <h2>Projects</h2>
       <ul>
-        <li><a href="https://github.com/JonathanTheofilas/sqlite-clone">SQLite clone</a> — a database engine written from scratch in C.</li>
-        <li><a href="https://github.com/JonathanTheofilas/AWS-Music-Subscription-System">AWS music platform</a> — a music subscription app on AWS.</li>
-        <li><a href="https://github.com/JonathanTheofilas/AirBnB-Clone---Property-Booking-Platform">Property booking platform</a> — Node and MongoDB rental app.</li>
-        <li><a href="https://github.com/JonathanTheofilas/BPE-Tokeniser">BPE tokeniser</a> — byte pair encoding in Python.</li>
-        <li><a href="https://github.com/JonathanTheofilas/Langtons-Bug-Farm">Langton's bug farm</a> — cellular automata sandbox in JavaScript.</li>
-        <li>GameSight AR — augmented reality for the Meta Quest 3 (RMIT RoboCup).</li>
-        <li>Data intelligence — Python analytics pipeline, 92% prediction accuracy.</li>
+        <li><a href="https://github.com/JonathanTheofilas/sqlite-clone">SQLite clone</a>: a database engine written from scratch in C.</li>
+        <li><a href="https://github.com/JonathanTheofilas/AWS-Music-Subscription-System">AWS music platform</a>: a music subscription app on AWS.</li>
+        <li><a href="https://github.com/JonathanTheofilas/AirBnB-Clone---Property-Booking-Platform">Property booking platform</a>: a Node and MongoDB rental app.</li>
+        <li><a href="https://github.com/JonathanTheofilas/BPE-Tokeniser">BPE tokeniser</a>: byte pair encoding in Python.</li>
+        <li><a href="https://github.com/JonathanTheofilas/Langtons-Bug-Farm">Langton’s bug farm</a>: a cellular automata sandbox in JavaScript.</li>
+        <li>GameSight AR: augmented reality for the Meta Quest 3, built for RMIT’s RoboCup team.</li>
+        <li>Data intelligence: a Python analytics pipeline, 92% prediction accuracy on its test set.</li>
       </ul>
-      <h2>Connect</h2>
+      <h2>What I build at work</h2>
+      <ul>
+        <li>AI voice agent platform: answers phone calls with live transcription, an LLM and synthetic speech.</li>
+        <li>AI revenue operating system: ten AI agents for news signals, enrichment, outreach and deal coaching.</li>
+        <li>Mobility reporting portal: carrier billing exports into decks, workbooks and reports, multi-tenant.</li>
+        <li>Cloud computer for AI agents: a real browser and terminal, every tool call checked first.</li>
+        <li>Platform monitor: health, history and alerts across GitHub, Azure and Cloudflare.</li>
+        <li>Phishing simulation platform: campaign results, simulated sign-in pages and sender profiles.</li>
+        <li>Ticket redaction for compliance: removes customers’ personal details from helpdesk tickets.</li>
+      </ul>
+      <h2>Contact</h2>
       <ul>
         <li><a href="https://www.linkedin.com/in/jonathan-theofilas-9454732b7">LinkedIn</a></li>
         <li><a href="https://github.com/JonathanTheofilas">GitHub</a></li>
       </ul>
-    </div>
+    </main>
   </div>
 </body>
 </html>

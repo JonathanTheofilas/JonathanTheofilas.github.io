@@ -1,105 +1,60 @@
-import { useEffect } from "react";
-import { useLenis } from "./lib/useLenis";
-import { useAppStore } from "./store/useAppStore";
-import { SectionContainer } from "./components/SectionContainer";
-import { Header } from "./components/Header";
+import { useEffect, useState } from "react";
+import { Felt } from "./components/Felt";
 import { Loader } from "./components/Loader";
-import { SectionLabel } from "./components/SectionLabel";
-import { Stage } from "./gl/Stage";
-import { vhOf } from "./gl/timeline";
-import { Hero } from "./sections/Hero";
-import { Beat } from "./sections/Beat";
-import { Experience } from "./sections/Experience";
-import { Projects } from "./sections/Projects";
-import { About } from "./sections/About";
-import { Contact } from "./sections/Contact";
-import { SrDocument } from "./overlay/SrDocument";
+import { Nav } from "./components/Nav";
+import { Table } from "./components/Table";
+import { About, Contact, Experience, Footer, Skills } from "./sections/Sections";
+import { motionOn } from "./lib/motion";
 
-/**
- * Two layers, same split as the reference site:
- *
- *   Stage  — a full-page WebGL canvas. The camera dollies through staged
- *            scenes (channel field → holograms → project orbs →
- *            constellation → finale) driven by scroll. The show.
- *   main   — monochrome typography floating above it. The frame.
- *
- * The scroll budget both layers share lives in gl/timeline.ts.
- */
-export default function App() {
-  useLenis();
+const REVEAL = "[data-reveal], [data-reveal-flip], [data-reveal-drop]";
 
-  // theme reaches CSS via the data attribute; the GL stage reads the store
-  const theme = useAppStore((s) => s.theme);
+/** One IntersectionObserver for every reveal on the page, once each. */
+function useReveal() {
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    const els = Array.from(document.querySelectorAll<HTMLElement>(REVEAL));
+    if (!motionOn() || !("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-seen"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add("is-seen");
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+export default function App() {
+  const [boot] = useState(() => motionOn());
+  const [ready, setReady] = useState(!boot);
+  const [booting, setBooting] = useState(boot);
+  useReveal();
 
   return (
     <>
-      <a className="skip-link chrome" href="#sr-content">
+      <a className="skip-link" href="#main">
         Skip to content
       </a>
-
-      <Loader />
-      <Stage />
-      <Header />
-      <SectionLabel />
-
-      <main id="top">
-        <SectionContainer id="hero" vh={vhOf("hero")} label="Introduction">
-          {(p) => <Hero progress={p} />}
-        </SectionContainer>
-
-        <SectionContainer id="work-intro" vh={vhOf("work-intro")} label="Work">
-          {(p) => (
-            <Beat
-              progress={p}
-              index="01"
-              title="Selected work"
-              note="Production systems — telephony, LLM pipelines, and the automation that keeps them honest."
-            />
-          )}
-        </SectionContainer>
-
-        <SectionContainer
-          id="experience"
-          vh={vhOf("experience")}
-          label="Experience"
-        >
-          {(p) => <Experience progress={p} />}
-        </SectionContainer>
-
-        <SectionContainer
-          id="projects-intro"
-          vh={vhOf("projects-intro")}
-          label="Projects"
-        >
-          {(p) => (
-            <Beat
-              progress={p}
-              index="02"
-              title="Built to find out"
-              note="A database engine, a tokeniser, a cellular automata sandbox — things made to understand how they work."
-            />
-          )}
-        </SectionContainer>
-
-        <SectionContainer id="projects" vh={vhOf("projects")} label="Projects">
-          {(p) => <Projects progress={p} />}
-        </SectionContainer>
-
-        <SectionContainer id="about" vh={vhOf("about")} label="About">
-          {(p) => <About progress={p} />}
-        </SectionContainer>
-
-        <SectionContainer id="contact" vh={vhOf("contact")} label="Contact">
-          {(p) => <Contact progress={p} />}
-        </SectionContainer>
+      <Felt />
+      <Nav />
+      <main id="main">
+        <Table ready={ready} />
+        <Experience />
+        <About />
+        <Skills />
+        <Contact />
       </main>
-
-      <div id="sr-content" className="sr-only">
-        <SrDocument />
-      </div>
+      <Footer />
+      {booting && (
+        <Loader onReveal={() => setReady(true)} onDone={() => setBooting(false)} />
+      )}
     </>
   );
 }

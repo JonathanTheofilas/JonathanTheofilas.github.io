@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Not found, Jonathan Theofilas</title>
+  <meta name="description" content="This page isn’t on Jonathan Theofilas’s site. Head back to the card table to see the projects." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#12213d" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <script>
+    // The same early script as index.html (keep the two in step): mark that
+    // scripts run, settle the motion switch and apply the saved table
+    // colour before first paint.
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js");
+      var pref = null;
+      try { pref = localStorage.getItem("jt-motion"); } catch (e) {}
+      var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      root.dataset.motion = pref === "on" || pref === "off" ? pref : reduced ? "off" : "on";
+      var felt = null;
+      try { felt = localStorage.getItem("jt-felt"); } catch (e) {}
+      var themes = { blue: "#12213d", red: "#400c11", green: "#042a17" };
+      if (themes[felt]) {
+        root.dataset.felt = felt;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", themes[felt]);
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+  <script type="module" src="/src/notfound.ts"></script>
+</head>
+<body>
+  <canvas class="felt" aria-hidden="true"></canvas>
+  <main class="nf">
+    <div class="nf__card" aria-hidden="true">
+      <span class="nf__corner">?</span>
+      <span class="nf__code">404</span>
+      <span class="nf__corner nf__corner--end">?</span>
+    </div>
+    <h1 class="nf__title">This card isn’t in the deck</h1>
+    <p class="nf__text">The page you asked for was never dealt. The rest of the hand is back on the table.</p>
+    <a class="btn" href="/">Back to the table</a>
+  </main>
+</body>
+</html>

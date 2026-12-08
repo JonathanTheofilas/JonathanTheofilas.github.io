@@ -1,0 +1,188 @@
+/* Pixel playing card. Sizes are in em off --card-w, so one card scales from
+   the hand to the table without a second recipe. */
+
+.pcard {
+  --card-w: 120px;
+  --suit-ink: var(--color-card-ink);
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 5 / 7;
+  font-size: calc(var(--card-w) / 10);
+  transform-style: preserve-3d;
+  transition: transform var(--dur-flip) var(--ease-out);
+}
+
+.pcard[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.pcard[data-suit="systems"] { --suit-ink: var(--color-suit-systems); }
+.pcard[data-suit="cloud"] { --suit-ink: var(--color-suit-cloud); }
+.pcard[data-suit="data"] { --suit-ink: var(--color-suit-data); }
+.pcard[data-suit="reality"] { --suit-ink: var(--color-suit-reality); }
+
+.pcard__side {
+  position: absolute;
+  inset: 0;
+  padding: var(--px);
+  background: var(--color-card-edge);
+  color: var(--color-ink);
+  clip-path: var(--corners);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pcard__back {
+  transform: rotateY(180deg);
+}
+
+.pcard__panel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  clip-path: var(--corners-1);
+}
+
+/* ---------- face ---------- */
+
+.face {
+  display: grid;
+  place-items: center;
+  background: var(--color-card);
+  color: var(--suit-ink);
+}
+
+/* Polychrome foil, shown while the pointer tilts a card in the hand or on
+   the table (and on keyboard focus in the hand). Two layers over the face:
+   stepped bands of colour that take the card's own lightness, so text stays
+   readable, and a stepped glare under the pointer. Both slide with the tilt
+   through --foil-x / --foil-y (-0.5 to 0.5), set from Table.tsx. */
+.face::before,
+.face::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: var(--foil-o, 0);
+  transition: opacity var(--dur-short) var(--ease-out);
+  pointer-events: none;
+}
+
+.face::before {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--foil-1) 0 1em,
+    var(--foil-2) 1em 2em,
+    var(--foil-3) 2em 3em,
+    var(--foil-4) 3em 4em,
+    var(--foil-5) 4em 5em,
+    var(--foil-6) 5em 6em
+  );
+  background-position:
+    calc(var(--foil-x, 0) * -14em)
+    calc(var(--foil-y, 0) * -14em);
+  mix-blend-mode: color;
+}
+
+.face::after {
+  background: radial-gradient(
+    circle at calc(50% + var(--foil-x, 0) * 110%) calc(50% + var(--foil-y, 0) * 110%),
+    var(--foil-glare) 0 14%,
+    var(--foil-glare-soft) 14% 32%,
+    transparent 32%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.face__corner {
+  position: absolute;
+  top: 0.5em;
+  left: 0.55em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  line-height: 1;
+}
+
+.face__corner--end {
+  top: auto;
+  left: auto;
+  bottom: 0.5em;
+  right: 0.55em;
+  transform: rotate(180deg);
+}
+
+.face__rank {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.55em;
+  letter-spacing: -0.02em;
+}
+
+.face__corner-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.face__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55em;
+  max-width: 78%;
+}
+
+.face__pip {
+  width: 3.6em;
+  height: 3.6em;
+}
+
+.face__pip--ace {
+  width: 5em;
+  height: 5em;
+}
+
+.face__name {
+  color: var(--color-card-ink);
+  font-weight: 700;
+  font-size: max(11px, 1.05em);
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---------- back ---------- */
+
+.back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-conic-gradient(var(--color-back-a) 0 25%, var(--color-back-b) 0 50%) 0 0 / 8px 8px;
+}
+
+.back::before {
+  content: "";
+  position: absolute;
+  inset: 0.7em;
+  box-shadow:
+    inset 0 0 0 var(--px) var(--color-gold-deep),
+    inset 0 0 0 calc(2 * var(--px)) var(--color-back-b);
+}
+
+.back__mark {
+  position: relative;
+  padding: 0.25em 0.35em 0.2em;
+  background: var(--color-felt-deep);
+  color: var(--color-gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.4em;
+  line-height: 1;
+  box-shadow:
+    0 -3px 0 0 var(--color-gold-deep),
+    0 3px 0 0 var(--color-gold-deep),
+    -3px 0 0 0 var(--color-gold-deep),
+    3px 0 0 0 var(--color-gold-deep);
+}

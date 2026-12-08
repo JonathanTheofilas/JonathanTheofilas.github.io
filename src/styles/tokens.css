@@ -1,0 +1,144 @@
+/* Hallmark · v2.0.0 · theme: custom · idea: "the portfolio is a deck: every project is a card you can play, drag, sort and shuffle" · vibe: "pixel card table, late night, juicy but readable" · genre: playful · posture: full-palette · axes: dark/pixel/chromatic-gold · hero: the table itself, headline left, play area right, the hand at its foot · nav: a card monogram, four links and the motion switch · footer: one line and a way back to the table · job: hire, the action in the hero and the close · copy: verbatim (project and experience blurbs are the owner's) */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R3 V5 · weakest: R, the brief asks for a loader, a deal and scroll motion; each sits on structure (deck, hand, flipping cards) and all of it stops under reduced motion or the motion switch */
+
+/* Tokens. Every colour and face on the site comes through here.
+   Ground: midnight felt (navy), card stock (warm cream), brass gold for the
+   one primary action, and a four-colour deck for the suits. */
+:root {
+  /* felt: the tones come from the table colour blocks below */
+
+  /* ink on felt */
+  --color-ink: oklch(95.5% 0.022 90);
+  --color-ink-2: oklch(87% 0.03 90);
+
+  /* card stock */
+  --color-card: oklch(95% 0.03 90);
+  --color-card-2: oklch(89.5% 0.038 88);
+  --color-card-edge: oklch(24% 0.05 262);
+  --color-card-ink: oklch(24% 0.05 262);
+  --color-card-muted: oklch(44% 0.045 262);
+
+  /* brass */
+  --color-gold: oklch(84% 0.15 84);
+  --color-gold-2: oklch(89% 0.13 90);
+  --color-gold-deep: oklch(62% 0.13 68);
+  --color-gold-ink: oklch(22% 0.05 262);
+
+  /* four-colour deck */
+  --color-suit-systems: oklch(33% 0.075 262);
+  --color-suit-cloud: oklch(51% 0.16 248);
+  --color-suit-data: oklch(57% 0.15 60);
+  --color-suit-reality: oklch(54% 0.2 25);
+
+  --color-focus: oklch(91% 0.17 102);
+
+  /* polychrome foil: six hues at even steps, plus the glare */
+  --foil-1: oklch(70% 0.19 25);
+  --foil-2: oklch(80% 0.17 75);
+  --foil-3: oklch(82% 0.19 135);
+  --foil-4: oklch(76% 0.14 195);
+  --foil-5: oklch(66% 0.18 255);
+  --foil-6: oklch(68% 0.2 320);
+  --foil-glare: oklch(100% 0 0 / 0.75);
+  --foil-glare-soft: oklch(100% 0 0 / 0.3);
+
+  /* faces */
+  --font-display: "Pixelify Sans", ui-monospace, monospace;
+  --font-body: "Pixelify Sans", ui-monospace, monospace;
+
+  /* type scale */
+  --text-small: 0.9375rem;
+  --text-body: 1.125rem;
+  --text-lead: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --text-title: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  --text-section: clamp(2.5rem, 1.6rem + 3.4vw, 4.25rem);
+  /* Pixelify Sans runs wide: "Jonathan" is 4.9em, so the display size is
+     capped by the intro column, not by taste */
+  --text-display: clamp(2.75rem, 1.2rem + 5vw, 5.75rem);
+
+  /* space */
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-sm: 16px;
+  --space-md: 24px;
+  --space-lg: 32px;
+  --space-xl: 48px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 136px;
+
+  /* pixel geometry: one art pixel is 4 CSS pixels */
+  --px: 4px;
+  --px-2: 8px;
+  --container: 1320px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --gap-columns: clamp(24px, 3vw, 48px);
+
+  /* stepped corners, two steps of one art pixel */
+  --corners: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+  --corners-1: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+
+  /* motion */
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --dur-flip: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-deal: cubic-bezier(0.2, 0.9, 0.3, 1.12);
+
+  --z-hand: 2;
+  --z-lift: 30;
+  --z-drag: 60;
+  --z-nav: 80;
+  --z-loader: 100;
+
+  color-scheme: dark;
+}
+
+/* Table colours. Each block sets the felt tones, the muted text that sits
+   on them and the card backs. They are attribute selectors rather than
+   :root only, so the picker can show every colour side by side whatever the
+   page is set to. Blue is the default; index.html sets data-felt on <html>
+   before first paint from the saved choice. */
+:root,
+[data-felt="blue"] {
+  --color-felt: oklch(25% 0.058 262);
+  --color-felt-2: oklch(29.5% 0.064 262);
+  --color-felt-3: oklch(34% 0.07 262);
+  --color-felt-deep: oklch(19% 0.048 264);
+  --color-felt-line: oklch(42% 0.075 262);
+  --color-shadow: oklch(13% 0.04 264);
+  --color-muted: oklch(78% 0.04 255);
+  --color-back-a: oklch(33% 0.08 262);
+  --color-back-b: oklch(28% 0.07 262);
+  --color-felt-swatch: oklch(62% 0.14 262);
+}
+
+[data-felt="red"] {
+  --color-felt: oklch(25% 0.08 20);
+  --color-felt-2: oklch(29.5% 0.088 20);
+  --color-felt-3: oklch(34% 0.095 20);
+  --color-felt-deep: oklch(19% 0.066 18);
+  --color-felt-line: oklch(42% 0.1 20);
+  --color-shadow: oklch(13% 0.045 18);
+  --color-muted: oklch(80% 0.04 30);
+  --color-back-a: oklch(33% 0.11 20);
+  --color-back-b: oklch(28% 0.095 20);
+  --color-felt-swatch: oklch(60% 0.17 22);
+}
+
+[data-felt="green"] {
+  --color-felt: oklch(25% 0.055 158);
+  --color-felt-2: oklch(29.5% 0.062 158);
+  --color-felt-3: oklch(34% 0.068 158);
+  --color-felt-deep: oklch(19% 0.042 160);
+  --color-felt-line: oklch(42% 0.075 158);
+  --color-shadow: oklch(13% 0.035 162);
+  --color-muted: oklch(80% 0.035 150);
+  --color-back-a: oklch(33% 0.07 158);
+  --color-back-b: oklch(28% 0.062 158);
+  --color-felt-swatch: oklch(64% 0.14 155);
+}

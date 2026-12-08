@@ -1,146 +1,126 @@
-import { useEffect, useRef, useState } from "react";
-import { useAppStore } from "../store/useAppStore";
-import { site } from "../content/site";
-import "./Loader.css";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { FlipCard } from "./Card";
+import "../styles/loader.css";
 
 /**
- * The loading page.
+ * The boot: a deck riffle-shuffles in the middle of the screen while the
+ * pixel font loads, then the screen dissolves in pixel blocks from the
+ * centre out and the hand is dealt onto the table.
  *
- * It waits on something real: `document.fonts.ready`. That's not decoration —
- * the whole design rests on Inter Tight and IBM Plex Mono, and letting the
- * hero paint in Arial for 200ms and then reflow to 88px Inter Tight is a worse
- * first impression than a loader. So the loader earns its place by hiding a
- * real problem rather than inventing a fake one.
- *
- * The counter holds at 90 until fonts actually resolve, then runs to 100. It
- * never claims to be finished before it is.
- *
- * Wii DNA lives in the exit: the field blooms — scales up and glows out —
- * rather than cutting or cross-fading. That expand-and-glow was the Wii Menu's
- * signature, and it's the one moment on the site that's allowed to be springy.
- * Everything else eases.
- *
- * It runs on EVERY visit — the reference site does the same. An earlier
- * version skipped it for return visitors, which meant the person most likely
- * to look at the site repeatedly (its owner) never saw the boot at all.
- * Only reduced-motion skips it.
+ * Leaves when the fonts are ready and one shuffle has played (about 1.3s),
+ * never later than 3.2s. Any key or click skips it. Not shown at all when
+ * motion is off.
  */
 
-const MIN_MS = 1200; // below this it reads as a flash, not a beat
-const BLOOM_MS = 900;
+const CARDS = 10;
+const CYCLE = 1150;
 
-export function Loader() {
-  const phase = useAppStore((s) => s.bootPhase);
-  const setBootPhase = useAppStore((s) => s.setBootPhase);
-  const finishBoot = useAppStore((s) => s.finishBoot);
-  const reducedMotion = useAppStore((s) => s.reducedMotion);
+function riffle(i: number): Keyframe[] {
+  const side = i % 2 === 0 ? -1 : 1;
+  const lift = -i * 2;
+  const home = `translate(0px, ${lift}px) rotate(0deg)`;
+  const away = `translate(${side * 62}px, ${lift + 6}px) rotate(${side * 11}deg)`;
+  const back = 0.36 + i * 0.036;
+  return [
+    { offset: 0, transform: home },
+    { offset: 0.2, transform: away, easing: "cubic-bezier(0.3, 0.7, 0.4, 1)" },
+    { offset: back, transform: away, easing: "cubic-bezier(0.5, 0, 0.3, 1)" },
+    { offset: back + 0.1, transform: home },
+    { offset: 1, transform: home },
+  ];
+}
 
-  const [pct, setPct] = useState(0);
-  const startedAt = useRef(performance.now());
+export function Loader({
+  onReveal,
+  onDone,
+}: {
+  /** the dissolve has started: deal the hand */
+  onReveal: () => void;
+  /** the overlay is gone: unmount it */
+  onDone: () => void;
+}) {
+  const [out, setOut] = useState(false);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const left = useRef(false);
 
-  // Skip only for those who asked for less motion.
+  const cells = useMemo(() => {
+    const cols = 16;
+    const aspect = window.innerHeight / Math.max(1, window.innerWidth);
+    const rows = Math.max(8, Math.min(32, Math.round(cols * aspect)));
+    const list: { key: number; delay: number }[] = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const dx = (c + 0.5) / cols - 0.5;
+        const dy = ((r + 0.5) / rows - 0.5) * aspect;
+        const dist = Math.hypot(dx, dy);
+        list.push({ key: r * cols + c, delay: Math.round(dist * 520 + Math.random() * 140) });
+      }
+    }
+    return { cols, rows, list };
+  }, []);
+
+  const leave = useCallback(() => {
+    if (left.current) return;
+    left.current = true;
+    setOut(true);
+    onReveal();
+    window.setTimeout(onDone, 640);
+  }, [onReveal, onDone]);
+
   useEffect(() => {
-    if (reducedMotion) finishBoot();
-  }, [reducedMotion, finishBoot]);
+    const cards = Array.from(
+      deckRef.current?.querySelectorAll<HTMLElement>(".loader__card") ?? [],
+    );
+    const anims = cards.map((el, i) =>
+      el.animate(riffle(i), { duration: CYCLE, iterations: Infinity }),
+    );
 
-  // Safety valve: the loader gates the whole site on rAF and fonts.ready —
-  // a wedged font promise or a battery-saver throttling rAF must never hold
-  // a visitor hostage on the count screen. After 6s, we're in regardless.
-  useEffect(() => {
-    const t = setTimeout(() => {
-      if (useAppStore.getState().bootPhase !== "done") finishBoot();
-    }, 6000);
-    return () => clearTimeout(t);
-  }, [finishBoot]);
-
-  // Count toward a target that only reaches 100 once fonts are actually ready.
-  useEffect(() => {
-    if (phase === "done") return;
-
-    let ready = false;
-    let raf = 0;
-
-    document.fonts.ready.then(() => {
-      ready = true;
+    let alive = true;
+    const minTime = new Promise((r) => window.setTimeout(r, 1300));
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    const cap = new Promise((r) => window.setTimeout(r, 3200));
+    Promise.race([Promise.all([minTime, fonts]), cap]).then(() => {
+      if (alive) leave();
     });
 
-    const tick = () => {
-      const elapsed = performance.now() - startedAt.current;
-      const timeGate = Math.min(1, elapsed / MIN_MS);
-      const target = ready ? 100 * timeGate : 90 * timeGate;
-
-      setPct((prev) => {
-        const next = prev + (target - prev) * 0.12; // ease toward, never jump
-        return next > 99.5 && ready ? 100 : next;
-      });
-      raf = requestAnimationFrame(tick);
+    const skip = (e: Event) => {
+      if (e instanceof KeyboardEvent && (e.key === "Tab" || e.key === "Shift")) return;
+      leave();
     };
-    raf = requestAnimationFrame(tick);
-
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
-
-  // At 100, start the bloom.
-  useEffect(() => {
-    if (phase !== "splash" || pct < 100) return;
-    setBootPhase("bloom");
-  }, [pct, phase, setBootPhase]);
-
-  // Bloom → done, on its own effect.
-  //
-  // These have to be separate. Setting the phase and scheduling the exit in
-  // one effect means the phase change re-runs that effect, whose cleanup
-  // clears the very timeout it just set — the loader sticks in bloom forever,
-  // and since it also locks scrolling, the whole page freezes. Keyed on
-  // `phase === "bloom"`, the timer is only torn down on leaving bloom.
-  useEffect(() => {
-    if (phase !== "bloom") return;
-    const t = setTimeout(finishBoot, BLOOM_MS);
-    return () => clearTimeout(t);
-  }, [phase, finishBoot]);
-
-  // Nothing scrolls while the loader is up.
-  useEffect(() => {
-    const locked = phase !== "done";
-    document.documentElement.style.overflow = locked ? "hidden" : "";
+    window.addEventListener("keydown", skip);
+    window.addEventListener("pointerdown", skip);
     return () => {
-      document.documentElement.style.overflow = "";
+      alive = false;
+      anims.forEach((a) => a.cancel());
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("pointerdown", skip);
     };
-  }, [phase]);
-
-  if (phase === "done") return null;
-
-  const shown = Math.round(pct);
+  }, [leave]);
 
   return (
-    <div
-      className={`ld ${phase === "bloom" ? "ld--bloom" : ""}`}
-      role="status"
-      aria-live="polite"
-      aria-label={`Loading, ${shown} percent`}
-    >
-      {/* the bloom — a soft ring that expands past the viewport on exit */}
-      <span className="ld__bloom" aria-hidden="true" />
+    <div className="loader" data-out={out}>
+      <div
+        className="loader__cells"
+        aria-hidden="true"
+        style={{ "--cols": cells.cols, "--rows": cells.rows } as CSSProperties}
+      >
+        {cells.list.map((c) => (
+          <span key={c.key} className="loader__cell" style={{ "--d": `${c.delay}ms` } as CSSProperties} />
+        ))}
+      </div>
 
-      <div className="ld__inner">
-        {/* the monogram sits inside a slow pulsing ring — the Wii's glowing
-            "press Ⓐ" button, reduced to its outline */}
-        <div className="ld__markwrap">
-          <span className="ld__ring" aria-hidden="true" />
-          <span className="ld__ring ld__ring--late" aria-hidden="true" />
-          <span className="ld__mark display">{site.monogram}</span>
+      <div className="loader__center">
+        <div className="loader__deck" ref={deckRef} aria-hidden="true">
+          {Array.from({ length: CARDS }, (_, i) => (
+            <div key={i} className="loader__card" style={{ zIndex: i + 1 }}>
+              <FlipCard front={null} flipped width="var(--loader-card-w)" />
+            </div>
+          ))}
         </div>
-
-        <div className="ld__track" aria-hidden="true">
-          <span
-            className="ld__fill"
-            style={{ transform: `scaleX(${pct / 100})` }}
-          />
-        </div>
-
-        <span className="ld__pct chrome" aria-hidden="true">
-          {String(shown).padStart(3, "0")}
-        </span>
+        <p className="loader__text" role="status" aria-live="polite">
+          {out ? "Dealt" : "Shuffling the deck"}
+        </p>
+        <p className="loader__skip">Press any key to skip</p>
       </div>
     </div>
   );

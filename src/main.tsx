@@ -1,10 +1,14 @@
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { MotionProvider } from "./lib/motion";
 import App from "./App";
-import { useAppStore } from "./store/useAppStore";
-import "./styles/editorial.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
 
-if (import.meta.env.DEV) {
-  (window as unknown as Record<string, unknown>).__appStore = useAppStore;
-}
-
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <MotionProvider>
+      <App />
+    </MotionProvider>
+  </StrictMode>,
+);
