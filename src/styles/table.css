@@ -68,12 +68,24 @@
   align-items: center;
 }
 
+/* From 640px the panel sits beside the deck and slot when there is room
+   for it, and drops underneath when there isn't (a 1024px laptop leaves
+   the play column only ~530px), so it never squeezes into a sliver. */
 @media (min-width: 640px) {
   .play {
     --pile-w: 112px;
     --slot-w: 196px;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-xl);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-lg) var(--space-xl);
+  }
+
+  .play__deck {
+    flex: none;
+  }
+
+  .play .detail {
+    flex: 1 1 240px;
   }
 }
 

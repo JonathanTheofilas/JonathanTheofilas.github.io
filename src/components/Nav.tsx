@@ -34,7 +34,7 @@ export function Nav() {
 
         <div className="nav__tools">
           <FeltPicker />
-          <button type="button" className="navbtn" onClick={toggle}>
+          <button type="button" className="navbtn" onClick={toggle} title={on ? "Pause motion" : "Play motion"}>
             <PixelIcon name={on ? "pause" : "play"} className="navbtn__icon" />
             <span className="navbtn__label">{on ? "Pause motion" : "Play motion"}</span>
           </button>

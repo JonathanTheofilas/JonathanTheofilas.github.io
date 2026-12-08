@@ -49,7 +49,7 @@ export function FeltPicker() {
 
   return (
     <>
-      <button type="button" className="navbtn feltbtn" popoverTarget="feltpick">
+      <button type="button" className="navbtn feltbtn" popoverTarget="feltpick" title="Table colour">
         <svg className="wheel" viewBox={`0 0 ${N} ${N}`} shapeRendering="crispEdges" aria-hidden="true">
           {wheel.map((s) => (
             <path key={s.id} className="wheel__seg" data-felt={s.id} d={s.d} />

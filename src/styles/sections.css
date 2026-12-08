@@ -227,9 +227,28 @@ html.js .feltpick:not(:popover-open) {
   outline-offset: 2px;
 }
 
-@media (max-width: 879px) {
-  .wordmark__name,
+/* the two nav buttons go icon-only before the name would wrap */
+@media (max-width: 1199px) {
   .navbtn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .navbtn {
+    padding: 0;
+  }
+}
+
+.wordmark__name {
+  white-space: nowrap;
+}
+
+@media (max-width: 879px) {
+  .wordmark__name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -241,10 +260,6 @@ html.js .feltpick:not(:popover-open) {
   .nav__inner,
   .nav__links ul {
     gap: var(--space-md);
-  }
-
-  .navbtn {
-    padding: 0;
   }
 
   .nav__tools {
